@@ -1,0 +1,26 @@
+build/
+dist/
+skin-src/built/
+__pycache__/
+*.pyc
+*.bak
+
+# Release zips are attached to GitHub releases, never committed here.
+*.zip
+
+# The Ensoniq ROM and operating system are not ours to distribute, and neither is
+# anyone's disk library. Content/ROMs and Content/Disks ship with their README.txt
+# and nothing else; a local working copy of this repo will have the real files
+# sitting in those folders, so they are excluded by extension rather than by name.
+Content/ROMs/*
+!Content/ROMs/README.txt
+Content/Disks/*
+!Content/Disks/README.txt
+Content/Log/
+*.bin
+*.img
+*.efe
+*.efa
+*.ede
+*.eda
+*.hfe

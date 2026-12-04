@@ -1,0 +1,111 @@
+# EPS16 Plus for Akai MPC
+
+An Ensoniq EPS-16 Plus running inside an Akai MPC standalone. Not a sample player that sounds
+like one — the whole machine: a 68000 executing Ensoniq's real operating system out of the real
+boot EPROMs, the ES5505 OTIS playing the voices, the ES5510 ESP doing the effects, the DUART,
+the WD1772 floppy controller and the SCSI port.
+
+![The panel loading an instrument bank off the emulated Gotek](docs/screenshot.png)
+
+## Credit where it is due
+
+**The emulator is [dudumil/Ensoniq-EPS-16-Plus-Emulator](https://github.com/dudumil/Ensoniq-EPS-16-Plus-Emulator)**,
+and it is almost all of this repository — about 53,000 of the 54,000 lines under `src/`. If you
+want an EPS-16 Plus on a desktop, go there; it has sampling, MIDI, SCSI, the FB-2 Flash Bank and
+a great deal more polish than this does.
+
+What this project adds is the MPC: a 770-line wrapper onto Akai's plugin host, and a touchscreen
+front panel built for it.
+
+**This plugin is GNU GPL v3**, because the emulator is. See `NOTICE.md`.
+
+## What you have to supply
+
+The ROM and the operating system are Ensoniq's. They are not here and will not be.
+
+```
+Content/ROMs/eps16plus-u28.bin     boot EPROM U28 (even bytes), 64 KiB
+Content/ROMs/eps16plus-u27.bin     boot EPROM U27 (odd bytes),  64 KiB
+Content/ROMs/os130.img             an OS floppy image - any .img in the folder is taken
+Content/Disks/                     your own disks: .img, .hfe, .eda, .ede, .efe
+```
+
+They are the same files the stand-alone emulator uses; copy them across. Until the EPROMs are
+there the display reads `NO ROM` and the plugin is silent. The EPS has no operating system of
+its own — it loads one off a floppy every time it is switched on. So does this.
+
+## The panel
+
+One page, because on the real machine everything is in reach at once. The twenty-two character
+display runs across the top, drawn as the fifteen-segment glyphs the hardware uses, from the
+EPS's own segment table — annunciators on the upper row, characters on the lower, the way the
+rack has it.
+
+Below it: the numeric keypad and its parameter legends, LOAD / CMD / EDIT / INST / SEQ-SONG /
+SYSTEM-MIDI / EFFECTS, the eight instrument buttons, the cursor keys, NO-CANCEL and YES-ENTER,
+the sequencer transport and Patch Select.
+
+**The LEDs above the instrument buttons are live** — dark for an empty track, amber for loaded,
+red for selected, read straight out of the panel indicator bank the way the real lamps are.
+
+**RECORD latches.** Arm it, then press PLAY, which is how you record a sequence on the hardware.
+STOP clears the latch.
+
+**The Gotek is a disk browser.** Turn the Q-Link under the dial to step through the images in
+`Content/Disks/`; the OLED shows the name and index of the one you are on. Press the MPC's data
+wheel to load it, or use the LOAD and EJECT buttons. One detent, one disk.
+
+A second **SETUP** page holds what you set once and forget: wave RAM, master volume, the data
+slider, MIDI channel, power, SCSI and the machine's status line.
+
+Q-Links drive the four cursor keys and the Gotek dial.
+
+Everything on the MPC's own front panel stays the MPC's — none of its hardware buttons reach a
+plugin. The pads and any MIDI on the track go straight into the DUART, which is where a real EPS
+gets its MIDI, so the pads' polyphonic aftertouch arrives as polyphonic aftertouch.
+
+## Wave RAM
+
+2 MB, which is the real machine's maximum and also the emulator's ceiling: the wave address is
+masked to 21 bits, so a larger setting would allocate memory the sampler could never reach.
+
+## What it costs
+
+A 10 MHz 68000 measured at 7% of one core on an MPC One (145 M 68000-cycles/s), before the voice
+engine, the ESP and the disk. There is room.
+
+## How it is wired
+
+The machine runs inside the audio callback, which is where it belongs — it has to make samples in
+step with everything else. Anything that touches a file (booting, changing a disk) happens on a
+worker thread behind a mutex that the audio thread only ever `try_lock`s, so a slow card can cost
+one block of silence but can never stall the audio.
+
+The display is copied into parameters twenty times a second. The MPC re-reads the parameters on
+the open page at about that rate, which is what makes the display live.
+
+A detail worth knowing if you build anything similar: writing a parameter is not enough to move
+anything on screen. The MPC draws from its own copy of the value, so the plugin has to tell the
+host the value changed. A button the plugin releases itself — LOAD, EJECT, the RECORD latch —
+stays drawn held down for ever otherwise, and because the widget sets rather than toggles, the
+host then stops sending presses at all.
+
+## State of it
+
+Running on hardware: MPC One, MPC OS 3.10.1, version 1.4.1. It boots, loads banks off the
+emulated Gotek, sequences and records.
+
+Not everything the desktop emulator does is here. There is no sampling from the MPC's inputs:
+the MPC's plugin host gives an instrument no input channels, so there is nothing to sample.
+An effect-slot build could, and may happen.
+
+## Requirements
+
+MPC OS 3.10.1 or later, with External plugin support enabled:
+Preferences → Enhancements (Beta) → Enable Enhancements and External Plugin Support.
+
+## Licence
+
+GNU GPL v3. The emulator core is dudumil's under the same licence; the ES5505 and ES5510
+emulation derives from MAME under BSD-3-Clause; Musashi is MIT; Berkeley SoftFloat carries its
+own notice. Full detail in `NOTICE.md`, licence texts in `LICENSE` and `LICENSES/`.

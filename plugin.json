@@ -1,0 +1,17 @@
+{
+  "name": "EPS16 Plus",
+  "manufacturer": "Corpsesoniq",
+  "version": "1.4.1",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "ChFN",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Synth",
+  "file32": "VST/eps16-plus-arm32.so",
+  "file64": "VST/eps16-plus-arm64.so",
+  "description": "EPS16 Plus: an Ensoniq EPS-16 Plus - the whole machine, 68000, OTIS, ESP, floppy and all - running inside the MPC. Supply your own ROMs and OS disk.",
+  "author": "Corpsesoniq",
+  "url": "",
+  "license": "MIT"
+}
