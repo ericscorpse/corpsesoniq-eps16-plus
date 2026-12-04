@@ -26,13 +26,33 @@ The ROM and the operating system are Ensoniq's. They are not here and will not b
 ```
 Content/ROMs/eps16plus-u28.bin     boot EPROM U28 (even bytes), 64 KiB
 Content/ROMs/eps16plus-u27.bin     boot EPROM U27 (odd bytes),  64 KiB
-Content/ROMs/os130.img             an OS floppy image - any .img in the folder is taken
+Content/ROMs/os130.img             an OS floppy image
 Content/Disks/                     your own disks: .img, .hfe, .eda, .ede, .efe
 ```
 
-They are the same files the stand-alone emulator uses; copy them across. Until the EPROMs are
-there the display reads `NO ROM` and the plugin is silent. The EPS has no operating system of
-its own — it loads one off a floppy every time it is switched on. So does this.
+**The EPROM filenames matter.** The loader looks for one of three pairs, in this order:
+`eps16plus-u28.bin` + `eps16plus-u27.bin`, or `u28.bin` + `u27.bin`, or `eps_hi.bin` +
+`eps_lo.bin`. Anything else is not found and the display reads `NO ROM IN Content/ROMs`. Use
+the first pair unless you have a reason not to.
+
+The OS image is less fussy: the first file in `Content/ROMs/` whose name begins with `os` or
+contains `eps` is taken as the boot floppy, falling back to the first disk-like file in the
+folder. `os130.img` is the conventional name and the one to use. Keep everything else in
+`Content/Disks/` — an instrument image left loose in `ROMs/` can be picked up and booted.
+
+They are the same files the stand-alone emulator uses; copy them across. The EPS has no
+operating system of its own — it loads one off a floppy every time it is switched on. So does
+this, which is why it is silent without one.
+
+## After it boots: set MIDI to OMNI
+
+The EPS does not arrive listening to everything, so the first thing to do on a fresh boot is:
+
+**EDIT** → **SYSTEM-MIDI** → **RIGHT ARROW** fourteen times, until the display reads
+`MIDI MODE =` → **DOWN ARROW** twice, to `OMNI`.
+
+Until you do, it will ignore most of what the MPC track sends it. This is the machine's own
+behaviour rather than anything the plugin adds, and the plugin does not yet set it for you.
 
 ## The panel
 
@@ -95,9 +115,18 @@ host then stops sending presses at all.
 Running on hardware: MPC One, MPC OS 3.10.1, version 1.4.1. It boots, loads banks off the
 emulated Gotek, sequences and records.
 
-Not everything the desktop emulator does is here. There is no sampling from the MPC's inputs:
-the MPC's plugin host gives an instrument no input channels, so there is nothing to sample.
-An effect-slot build could, and may happen.
+### Sampling does not work
+
+This is the one significant thing the desktop emulator does that this cannot, and it is worth
+being plain about: **you cannot sample into it.**
+
+The limitation is Akai's plugin host, not dudumil's emulator. The host gives an instrument
+plugin no input channels — the host contract specifies zero inputs, or two that are silenced —
+so when the EPS asks for audio to sample there is nothing on the wire. The emulator's sampling
+code is present and works; it is simply never handed any signal.
+
+An effect-slot build would get real inputs, since effects are given two, and that is the
+honest route to sampling on an MPC. It has not been built yet.
 
 ## Requirements
 
