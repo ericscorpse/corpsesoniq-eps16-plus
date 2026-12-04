@@ -17,7 +17,7 @@ a great deal more polish than this does.
 What this project adds is the MPC: a 770-line wrapper onto Akai's plugin host, and a touchscreen
 front panel built for it.
 
-**This plugin is GNU GPL v3**, because the emulator is. See `NOTICE.md`.
+**This plugin is GNU GPL v3 (GPL-3.0-only)**, because the emulator is. See `NOTICE.md`.
 
 ## What you have to supply
 
