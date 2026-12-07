@@ -133,6 +133,37 @@ honest route to sampling on an MPC. It has not been built yet.
 MPC OS 3.10.1 or later, with External plugin support enabled:
 Preferences → Enhancements (Beta) → Enable Enhancements and External Plugin Support.
 
+## Building it yourself
+
+The complete source of the released binary is in this repository. Two steps, and no part of
+either needs anything that is not here or freely available.
+
+**The plugin.** It is built with Akai's MPC Plugin Builder SDK. Drop this repository in as a
+project folder and build it:
+
+```
+<sdk>/plugins/EPS16 Plus/     <- this repository
+python3 tools/build.py "plugins/EPS16 Plus"
+```
+
+That compiles `src/` for arm32 and arm64 and assembles
+`Corpsesoniq - VST - EPS16 Plus/`, which is the folder the MPC loads. `Content/.packageignore`
+keeps the ROM and OS images out of the build, which is why the release zips contain neither.
+
+**The skin.** `skins/` is generated, not hand-written, and is regenerated from the sources in
+`skin-src/`:
+
+```
+python3 skin-src/make_skin.py      # writes skins/TUI.json, Q-Links.json and the PNGs
+python3 skin-src/preview.py        # renders the panel offline, to check it before a device
+```
+
+`make_skin.py` needs Pillow and reads `build/params.json`, so build the plugin first.
+
+The emulator underneath is dudumil's and is unmodified here except for `src/wd1772.cpp`;
+building it as a desktop application instead is documented in
+[its own repository](https://github.com/dudumil/Ensoniq-EPS-16-Plus-Emulator).
+
 ## Licence
 
 GNU GPL v3. The emulator core is dudumil's under the same licence; the ES5505 and ES5510
