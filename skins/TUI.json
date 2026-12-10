@@ -7435,6 +7435,60 @@
      "280 86 340 248",
      "280 334 340 186"
     ]
+   },
+   {
+    "version": 1,
+    "tabName": "HELP",
+    "fnKeyIndex": 2,
+    "fnKeySubIndex": 0,
+    "componentDefinition": {
+     "version": 2,
+     "actions": [],
+     "backgroundData": {
+      "version": 1,
+      "focussed": {
+       "version": 1,
+       "colour": "ff0a0a0b",
+       "image": ""
+      },
+      "unfocussed": {
+       "version": 1,
+       "colour": "ff0a0a0b",
+       "image": ""
+      }
+     },
+     "ignoreMousePresses": false,
+     "disableCoarseDataWheel": false,
+     "componentsData": [
+      {
+       "version": 2,
+       "componentData": {
+        "version": 1,
+        "name": "bg",
+        "type": "Image",
+        "data": {
+         "version": 2,
+         "imageType": "Regular",
+         "colour": "0",
+         "image": "bg_help.png"
+        }
+       },
+       "handle remapping": {
+        "version": 1,
+        "map": []
+       },
+       "bounds": {
+        "version": 1,
+        "acceptsHWFocus": "No",
+        "showWhenDataModelInvalid": "Show",
+        "whenVisible": "Always",
+        "boundsType": "Absolute",
+        "bounds": "0 0 1280 628"
+       }
+      }
+     ]
+    },
+    "qlinkBoundsData": []
    }
   ]
  }

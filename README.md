@@ -54,9 +54,18 @@ The EPS does not arrive listening to everything, so the first thing to do on a f
 Until you do, it will ignore most of what the MPC track sends it. This is the machine's own
 behaviour rather than anything the plugin adds, and the plugin does not yet set it for you.
 
+The same steps are on the plugin's own **HELP** tab, so you do not need this page in front of
+you while you do it. That tab exists because this is the one thing that stops people: the
+machine boots, loads sounds and plays its sequences perfectly, and the pads still do nothing,
+which does not look like a MIDI setting.
+
 ## The panel
 
-One page, because on the real machine everything is in reach at once. The twenty-two character
+Three tabs. **PANEL** is the machine. **SETUP** holds the few settings the hardware has no
+knob for, such as sound memory and the MIDI channel. **HELP** is a single page of text: which
+ROM files go where, the OMNI steps above, and what is not implemented.
+
+One page for the machine itself, because on the real one everything is in reach at once. The twenty-two character
 display runs across the top, drawn as the fifteen-segment glyphs the hardware uses, from the
 EPS's own segment table — annunciators on the upper row, characters on the lower, the way the
 rack has it.

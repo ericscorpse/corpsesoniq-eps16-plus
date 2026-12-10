@@ -228,4 +228,41 @@ TABS = [{
               ((SETUP_X - 20, SETUP_Y0 + SETUP_PITCH * 4 - 10, SETUP_W + 40, SETUP_PITCH * 3),
                [n for n, _ in SETUP_ROWS[4:]] + [None])],
     "boxes": SETUP_BOXES,
+}, {
+    # Everything a first-time user has to be told, on the device, because the two things that
+    # stop them are both invisible from the panel: the ROMs are missing, or the machine booted
+    # fine and is simply not listening to the pads. Someone opened an issue for the second one
+    # having got the first one right, which is exactly the case a README on GitHub does not
+    # reach. No controls and no Q-Links: the page is the text.
+    "name": "HELP",
+    "fn": 2,
+    "background": "bg_help.png",
+    "controls": [],
+    "banks": [],
 }]
+
+# The help page, as (heading, [line, ...]). Kept here rather than in the generator so the words
+# sit beside the layout they have to fit, and taken from the shipped README so the two cannot
+# drift apart.
+HELP_SECTIONS = [
+    ("ROM FILES", [
+        "Three files go in the plugin's  Content/ROMs  folder:",
+        "    eps16plus-u28.bin      boot EPROM U28 (even bytes), 64 KiB",
+        "    eps16plus-u27.bin      boot EPROM U27 (odd bytes), 64 KiB",
+        "    os130.img              an OS floppy image",
+        "Keep instrument disks in  Content/Disks.  One left loose in ROMs can be booted",
+        "instead of the OS.",
+    ]),
+    ("PADS NOT TRIGGERING?  SET MIDI TO OMNI", [
+        "The EPS boots listening on a single MIDI channel, so sounds load and sequences",
+        "play while the pads do nothing. On the PANEL tab:",
+        "    1.  EDIT",
+        "    2.  SYSTEM-MIDI",
+        "    3.  RIGHT ARROW fourteen times, until the display reads  MIDI MODE =",
+        "    4.  DOWN ARROW twice, to  OMNI",
+    ]),
+    ("SAMPLING DOES NOT WORK", [
+        "A limit of the Akai plugin SDK rather than the emulator: an instrument plugin is",
+        "given no audio input, so there is nothing on the wire when the EPS asks for it.",
+    ]),
+]

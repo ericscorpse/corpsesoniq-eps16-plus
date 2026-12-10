@@ -572,6 +572,58 @@ def led_strip(path, w, h):
     im.save(path)
 
 
+def help_background(path):
+    """The HELP page: the whole thing is one image, because the page has no controls.
+
+    Same generated panel as the settings page rather than the photograph, so the two
+    non-hardware pages look like siblings."""
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 255))
+    px = im.load()
+    rng = 0x2f6e2b1
+    for y in range(H):
+        t = y / float(H - 1)
+        base = 38 - int(12 * t)
+        for x in range(W):
+            rng = (rng * 1664525 + 1013904223) & 0xffffffff
+            n = ((rng >> 16) & 7) - 3
+            v = base + n
+            px[x, y] = (v, v - 2, v - 5, 255)
+
+    d = ImageDraw.Draw(im, "RGBA")
+    here = os.path.dirname(os.path.abspath(__file__))
+    fp = os.path.join(here, "fonts", "TitilliumWeb-Bold.ttf")
+    fr = os.path.join(here, "fonts", "TitilliumWeb-Regular.ttf")
+    # Sized for a seven-inch screen at arm's length, not for a desktop window: the page has
+    # room to spare, so spend it on legibility.
+    title = ImageFont.truetype(fp, 21)
+    head = ImageFont.truetype(fp, 18)
+    body = ImageFont.truetype(fr, 18)
+    mono = None
+    for root, _dirs, files in os.walk("/usr/share/fonts"):
+        if "DejaVuSansMono.ttf" in files:
+            mono = ImageFont.truetype(os.path.join(root, "DejaVuSansMono.ttf"), 16)
+            break
+
+    d.text((60, 44), "HELP", fill=(196, 200, 202, 255), font=title)
+    d.line([(60, 70), (W - 60, 70)], fill=(120, 96, 120, 150), width=2)
+
+    y = 92
+    for heading, lines in layout.HELP_SECTIONS:
+        d.text((60, y), heading, fill=(206, 170, 120, 255), font=head)
+        y += 30
+        for line in lines:
+            # Indented lines are filenames and numbered steps: set them in a mono face so the
+            # columns line up and a filename cannot be misread.
+            indented = line.startswith("    ")
+            f = (mono or body) if indented else body
+            d.text((60 + (18 if indented else 0), y), line.strip() if indented else line,
+                   fill=(176, 180, 182, 255) if indented else (158, 162, 164, 255), font=f)
+            y += 26
+        y += 18
+
+    im.save(path)
+
+
 def setup_background(path):
     """A plain page for the settings, in the panel's own colours rather than the photograph.
 
@@ -653,6 +705,7 @@ def main():
     dial_strip(os.path.join(OUT, "gotek_dial.png"), layout.GOTEK_DIAL[2], DIAL_FRAMES)
     led_strip(os.path.join(OUT, "led.png"), layout.LED_W, layout.LED_H)
     setup_background(os.path.join(OUT, "bg_setup.png"))
+    help_background(os.path.join(OUT, "bg_help.png"))
 
     write_tui()                       # fills STRIPS as a side effect of building the defs
     for (w, h) in sorted(STRIPS):

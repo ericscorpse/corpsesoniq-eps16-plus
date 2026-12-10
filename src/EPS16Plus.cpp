@@ -513,7 +513,9 @@ private:
             const std::string a = p->annunciators();
             for (int i = 0; i < kCols && i < (int)a.size(); ++i) ann[i] = a[(size_t)i];
         }
-        else std::snprintf(line, sizeof line, "%-22.22s", booted_.load(std::memory_order_acquire) ? "POWER OFF" : "NO ROM - SEE README");
+        // Points at the HELP tab rather than the README: someone reading this is looking at the
+        // device, where the tab is one touch away and the README is a web search.
+        else std::snprintf(line, sizeof line, "%-22.22s", booted_.load(std::memory_order_acquire) ? "POWER OFF" : "NO ROM - SEE HELP TAB");
 
         if (std::memcmp(line, lastLine_, kCols) != 0)
         {
