@@ -27,7 +27,8 @@ The ROM and the operating system are Ensoniq's. They are not here and will not b
 Content/ROMs/eps16plus-u28.bin     boot EPROM U28 (even bytes), 64 KiB
 Content/ROMs/eps16plus-u27.bin     boot EPROM U27 (odd bytes),  64 KiB
 Content/ROMs/os130.img             an OS floppy image
-Content/Disks/                     your own disks: .img, .hfe, .eda, .ede, .efe
+Content/Disks/                     your own disks: .img, .hfe, .eda, .ede
+                                   and single files: .efe, .efa, .efs, .efq
 ```
 
 **The EPROM filenames matter.** The loader looks for one of three pairs, in this order:
@@ -44,26 +45,25 @@ They are the same files the stand-alone emulator uses; copy them across. The EPS
 operating system of its own — it loads one off a floppy every time it is switched on. So does
 this, which is why it is silent without one.
 
-## After it boots: set MIDI to OMNI
+## MIDI: set to POLY for you
 
-The EPS does not arrive listening to everything, so the first thing to do on a fresh boot is:
+The EPS boots in MULTI, where instruments 1 to 8 listen on MIDI channels 9 to 16, so pads sent on
+channel 1 play nothing. Once the operating system is up, the plugin changes `MIDI IN MODE` to
+`POLY` by itself: you will see it step through the pages for about three seconds, and your own
+button presses wait until it is done. Then the pads, on channel 1, play whichever instrument is
+selected. It does this on every boot, because the machine forgets the setting when it is switched
+off.
 
-**EDIT** → **SYSTEM-MIDI** → **RIGHT ARROW** fourteen times, until the display reads
-`MIDI MODE =` → **DOWN ARROW** twice, to `OMNI`.
+It leaves the machine in MULTI if **MIDI Ch** on the SETUP tab is set to anything from 2 to 16.
 
-Until you do, it will ignore most of what the MPC track sends it. This is the machine's own
-behaviour rather than anything the plugin adds, and the plugin does not yet set it for you.
-
-The same steps are on the plugin's own **HELP** tab, so you do not need this page in front of
-you while you do it. That tab exists because this is the one thing that stops people: the
-machine boots, loads sounds and plays its sequences perfectly, and the pads still do nothing,
-which does not look like a MIDI setting.
+To change it by hand: **EDIT** → **SYSTEM-MIDI** → **RIGHT ARROW** until the display reads
+`MIDI IN MODE=` → **UP** or **DOWN ARROW**.
 
 ## The panel
 
 Three tabs. **PANEL** is the machine. **SETUP** holds the few settings the hardware has no
 knob for, such as sound memory and the MIDI channel. **HELP** is a single page of text: which
-ROM files go where, the OMNI steps above, and what is not implemented.
+ROM files go where, how MIDI is set, and what is not implemented.
 
 One page for the machine itself, because on the real one everything is in reach at once. The twenty-two character
 display runs across the top, drawn as the fifteen-segment glyphs the hardware uses, from the
@@ -83,6 +83,11 @@ STOP clears the latch.
 **The Gotek is a disk browser.** Turn the Q-Link under the dial to step through the images in
 `Content/Disks/`; the OLED shows the name and index of the one you are on. Press the MPC's data
 wheel to load it, or use the LOAD and EJECT buttons. One detent, one disk.
+
+**Single Ensoniq files load too.** Pick an `.efe` and press LOAD: the plugin copies it onto a
+fresh floppy image and puts that in the drive. Then answer YES and press an instrument button, as
+with any disk. That floppy is temporary, so anything you save to it is lost; save to a disk image
+instead.
 
 A second **SETUP** page holds what you set once and forget: wave RAM, master volume, the data
 slider, MIDI channel, power, SCSI and the machine's status line.
@@ -121,8 +126,9 @@ host then stops sending presses at all.
 
 ## State of it
 
-Running on hardware: MPC One, MPC OS 3.10.1, version 1.4.1. It boots, loads banks off the
-emulated Gotek, sequences and records.
+Running on hardware: MPC One, both Gen 1 (32-bit) and Gen 2 (64-bit), version 1.5.1. It boots,
+sets MIDI to POLY, loads disks and single `.efe` files off the emulated Gotek, sequences and
+records.
 
 ### Sampling does not work
 

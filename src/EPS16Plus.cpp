@@ -6,7 +6,7 @@
 //
 // EPS16Plus.cpp - an Ensoniq EPS-16 Plus inside an Akai MPC.
 //
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: GPL-3.0-only
 //
 // Not a sample player that sounds like one: the whole machine. A 68000 running the real Ensoniq
 // operating system out of the real boot ROM, the ES5505 OTIS playing its voices, the ES5510 ESP
@@ -35,6 +35,8 @@
 #include "dsp/smoother.h"
 
 #include "eps16.h"
+#include "efe_disk.h"
+#include "boot_poly.h"
 #include "panel.h"
 
 #include <atomic>
@@ -116,7 +118,7 @@ std::vector<std::string> listDisks(const std::string& dir)
         const std::string n = e->d_name;
         if (n.empty() || n[0] == '.') continue;
         if (endsWith(n, ".img") || endsWith(n, ".eda") || endsWith(n, ".ede") || endsWith(n, ".efe")
-            || endsWith(n, ".hfe")) out.push_back(n);
+            || endsWith(n, ".hfe") || endsWith(n, ".efa") || endsWith(n, ".efs") || endsWith(n, ".efq")) out.push_back(n);
     }
     ::closedir(d);
     std::sort(out.begin(), out.end());
@@ -150,7 +152,7 @@ public:
         i.name = "EPS16 Plus";
         i.vendor = "Corpsesoniq";
         i.uniqueId = MPC_FOURCC('C', 'h', 'F', 'N');
-        i.version = 1101;
+        i.version = 1501;
         i.isInstrument = true;
         i.numInputs = 2;            // the EPS samples: its inputs are the MPC's
         i.numOutputs = 2;
@@ -195,10 +197,10 @@ public:
         }
         addParam(intParam("status", "Status", 0, 99, 0, ""));
         addParam(intParam("diskname", "Image", 0, 99, 0, ""));
-        // The EPS boots in MULTI, where each instrument answers on its own MIDI channel, so pads
-        // sent on channel 1 reach nothing. Either set MIDI IN MODE to OMNI on the machine itself
-        // (Edit > System-MIDI twice > right to MIDI IN MODE > down twice), or point this at the
-        // channel the instrument you want is listening on.
+        // The EPS boots in MULTI, where instruments 1-8 answer on MIDI channels 9-16, so pads sent
+        // on channel 1 reach nothing. The boot script (boot_poly.h) therefore sets POLY, where
+        // channel 1 plays the selected instrument. Forcing a channel from 2 to 16 here only makes
+        // sense in MULTI, so then the script leaves the machine as it booted.
         addParam(choiceParam("midich", "MIDI Ch",
             {"As Sent", "1", "2", "3", "4", "5", "6", "7", "8",
              "9", "10", "11", "12", "13", "14", "15", "16"}, 0));
@@ -434,7 +436,10 @@ public:
         }
 
         // ---- the panel buttons queued since the last block ------------------------------------
-        dispatchButtons();
+        // While the boot script is pressing buttons the player's own wait; pumpButtons() drops
+        // any that have waited too long.
+        stepBootScript(n);
+        if (!poly_.running()) dispatchButtons();
 
         // ---- the sliders -----------------------------------------------------------------------
         // The DATA pot is not a full-range control: on the rack it reads 280 at the bottom of
@@ -623,6 +628,18 @@ private:
         }
     }
 
+    // ---- the boot script: MIDI IN MODE to POLY -----------------------------------------------
+    void stepBootScript(int frames)
+    {
+        // Read when the script could start, not at boot, so a project's saved setting has landed.
+        bool held = false;
+        for (int i = 0; i < kNumButtons; ++i) held = held || down_[i] || wantDown_[i];
+        const bool was = poly_.running();
+        const bool done = poly_.step(m_->panel, (double)frames / (double)sr_, !held, getInt(kMidiCh) > 1);
+        if (!was && poly_.running()) logf("POLY   setting MIDI IN MODE");
+        if (done) logf("POLY   %s", poly_.ok() ? "set" : "page not found, left as it was");
+    }
+
     // ---- the worker: everything that touches a file ------------------------------------------
     void workerLoop()
     {
@@ -638,7 +655,7 @@ private:
                 case cmBoot:   doBoot(); break;
                 case cmInsert: doInsert(); break;
                 case cmEject:  { std::lock_guard<std::mutex> g(machineMx_); if (m_) m_->eject_disk(); setStatus("EJECTED"); break; }
-                case cmReset:  { std::lock_guard<std::mutex> g(machineMx_); if (m_) m_->reset(); setStatus("RESET"); break; }
+                case cmReset:  { std::lock_guard<std::mutex> g(machineMx_); if (m_) { m_->reset(); poly_.arm(); } setStatus("RESET"); break; }
                 case cmName:   nameSelected(); bumpName(); break;
                 default: break;
             }
@@ -688,6 +705,7 @@ private:
         {
             std::lock_guard<std::mutex> g(machineMx_);
             m_ = std::move(fresh);
+            poly_.arm();
         }
         booted_.store(true, std::memory_order_release);
         setStatus(os.empty() ? "NO OS DISK" : "RUNNING");
@@ -701,7 +719,17 @@ private:
         const std::vector<std::string> disks = listDisks(dir);
         const int i = getInt(kDisk);
         if (i < 0 || i >= (int)disks.size()) { setStatus("NO DISK THERE"); return; }
-        const std::string path = dir + "/" + disks[(size_t)i];
+        std::string path = dir + "/" + disks[(size_t)i];
+        // A single Ensoniq file (.EFE instrument and the rest) is not a disk: put it on a fresh
+        // floppy image first, the way you'd copy it onto a disk for the real machine.
+        if (efe::is_single_file(path))
+        {
+            std::string tmp, label;
+            const std::string err = efe::make_disk_file({path}, true, "eps16plus-efe", tmp, label);
+            if (!err.empty()) { logf("EFE   %s", err.c_str()); setStatus("EFE: CANNOT MAKE DISK"); return; }
+            logf("EFE   %s on a floppy", label.c_str());
+            path = tmp;
+        }
         bool ok = false;
         {
             std::lock_guard<std::mutex> g(machineMx_);
@@ -748,6 +776,7 @@ private:
     int short_ = 0, rate_ = 0, got_ = 0;
 
     std::unique_ptr<Eps16> m_;
+    BootPoly poly_;                       // with the machine, under machineMx_
     std::mutex machineMx_, textMx_;
     std::thread worker_;
     std::atomic<bool> quit_{false}, booted_{false}, selfWrite_{false};

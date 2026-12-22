@@ -251,15 +251,13 @@ HELP_SECTIONS = [
         "    eps16plus-u27.bin      boot EPROM U27 (odd bytes), 64 KiB",
         "    os130.img              an OS floppy image",
         "Keep instrument disks in  Content/Disks.  One left loose in ROMs can be booted",
-        "instead of the OS.",
+        "instead of the OS. Single files (.efe) go in  Content/Disks  too.",
     ]),
-    ("PADS NOT TRIGGERING?  SET MIDI TO OMNI", [
-        "The EPS boots listening on a single MIDI channel, so sounds load and sequences",
-        "play while the pads do nothing. On the PANEL tab:",
-        "    1.  EDIT",
-        "    2.  SYSTEM-MIDI",
-        "    3.  RIGHT ARROW fourteen times, until the display reads  MIDI MODE =",
-        "    4.  DOWN ARROW twice, to  OMNI",
+    ("MIDI IS SET TO POLY FOR YOU", [
+        "After booting, the plugin steps to  MIDI IN MODE  and sets it to  POLY.  Let it",
+        "finish (about three seconds). Pads on channel 1 then play the selected instrument.",
+        "    To change it:  EDIT,  SYSTEM-MIDI,  RIGHT ARROW to  MIDI IN MODE=,  UP or DOWN",
+        "    If  MIDI Ch  on the SETUP tab is 2 to 16, the machine is left in MULTI.",
     ]),
     ("SAMPLING DOES NOT WORK", [
         "A limit of the Akai plugin SDK rather than the emulator: an instrument plugin is",

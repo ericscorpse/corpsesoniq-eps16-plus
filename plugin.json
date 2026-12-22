@@ -1,7 +1,7 @@
 {
   "name": "EPS16 Plus",
   "manufacturer": "Corpsesoniq",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "format": "vst2",
   "kind": "instrument",
   "uid": "ChFN",
@@ -13,5 +13,5 @@
   "description": "EPS16 Plus: an Ensoniq EPS-16 Plus - the whole machine, 68000, OTIS, ESP, floppy and all - running inside the MPC. Supply your own ROMs and OS disk.",
   "author": "Corpsesoniq",
   "url": "",
-  "license": "MIT"
+  "license": "GPL-3.0-only"
 }
