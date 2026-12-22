@@ -1,17 +1,4 @@
 [
-  {
-    "id": "eps16plus",
-    "version": "1.4.1",
-    "device": "MPC One",
-    "firmware": "3.10.1",
-    "date": "2026-12-01"
-  },
-  {
-    "id": "eps16plus",
-    "version": "1.5.0",
-    "device": "MPC One (Gen2)",
-    "firmware": "3.10.1",
-    "arch": "aarch64",
-    "date": "2026-12-10"
-  }
+  {"id": "eps16plus", "version": "1.5.1", "device": "MPC One (Gen1)", "firmware": "3.11", "arch": "armv7", "date": "2026-12-22"},
+  {"id": "eps16plus", "version": "1.5.1", "device": "MPC One (Gen2)", "firmware": "3.11", "arch": "aarch64", "date": "2026-12-22"}
 ]
